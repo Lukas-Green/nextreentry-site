@@ -199,7 +199,7 @@
   if (story) {
 
     
-    var ENDPOINT = 'https://bn-stories.lukasgreen.workers.dev/story';
+    var ENDPOINT = '';
 
     function payload() {
       var d = new FormData(story);
@@ -330,11 +330,11 @@
 
       if (btn) { btn.disabled = true; btn.textContent = 'Sending'; }
 
-      fetch(ENDPOINT, {
+      (ENDPOINT ? fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(p)
-      }).then(function (r) {
+      }) : Promise.reject(new Error('no endpoint'))).then(function (r) {
         return r.json().then(function (j) { return { ok: r.ok, body: j }; });
       }).then(function (res) {
         if (!res.ok || !res.body || !res.body.ok) { throw new Error('not stored'); }
@@ -345,7 +345,7 @@
           'Keep the code below if there is any chance you will want this taken back. ' +
           'It is the only way we can find your story again, because we do not know who ' +
           'you are. Sending it back to us takes the story out of our records straight ' +
-          'away, and out of our automatic backups within seven days.';
+          'away.';
         pre.value = res.body.receipt || '';
         var lbl = out.querySelector('.label');
         if (lbl) { lbl.textContent = 'Your code for taking this back'; }
